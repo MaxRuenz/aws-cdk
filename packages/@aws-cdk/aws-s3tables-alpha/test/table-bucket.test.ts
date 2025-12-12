@@ -146,6 +146,29 @@ describe('TableBucket', () => {
     });
   });
 
+  describe('defined with storage class', () => {
+    const DEFAULT_PROPS_WITH_STORAGE_CLASS: s3tables.TableBucketProps = {
+      tableBucketName: 'example-table-bucket',
+      storageClass: s3tables.StorageClass.INTELLIGENT_TIERING,
+    };
+    let tableBucket: s3tables.TableBucket;
+
+    beforeEach(() => {
+      tableBucket = new s3tables.TableBucket(stack, 'ExampleTableBucket', DEFAULT_PROPS_WITH_STORAGE_CLASS);
+    });
+
+    test(`creates a ${TABLE_BUCKET_CFN_RESOURCE} resource`, () => {
+      tableBucket;
+      Template.fromStack(stack).resourceCountIs(TABLE_BUCKET_CFN_RESOURCE, 1);
+    });
+
+    test('storage class contains intelligent tiering', () => {
+      Template.fromStack(stack).hasResourceProperties(TABLE_BUCKET_CFN_RESOURCE, {
+        'StorageClassConfiguration': { storageClass: DEFAULT_PROPS_WITH_STORAGE_CLASS.tableBucketName },
+      });
+    });
+  });
+
   describe('import existing table bucket with name', () => {
     const BUCKET_PROPS = {
       tableBucketName: 'example-table-bucket',

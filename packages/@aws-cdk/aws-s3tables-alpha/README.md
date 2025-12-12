@@ -35,7 +35,8 @@ const sampleTableBucket = new TableBucket(scope, 'ExampleTableBucket', {
         status: UnreferencedFileRemovalStatus.ENABLED,
         noncurrentDays: 20,
         unreferencedDays: 20,
-    }
+    },
+    storageClass: StorageClass.STANDARD
 });
 ```
 

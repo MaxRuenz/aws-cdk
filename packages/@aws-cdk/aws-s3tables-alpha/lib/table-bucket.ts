@@ -161,6 +161,21 @@ export enum TableBucketEncryption {
   S3_MANAGED = 'AES256',
 }
 
+/**
+ * Controls Storage Class for this TableBucket.
+ */
+export enum StorageClass {
+  /**
+   * Use Standard storage class which keeps all data in standard tier.
+   */
+  STANDARD = 'STANDARD',
+
+  /**
+   * Use Intelligent Tiering which moves unused data into cheaper access tiers.
+   */
+  INTELLIGENT_TIERING = 'INTELLIGENT_TIERING',
+}
+
 abstract class TableBucketBase extends Resource implements ITableBucket {
   public abstract readonly tableBucketArn: string;
   public abstract readonly tableBucketName: string;
@@ -331,6 +346,15 @@ export interface TableBucketProps {
    * a new KMS key will be created and associated with this bucket.
    */
   readonly encryptionKey?: kms.IKey;
+
+  /**
+   * Storage class to use for newly created tables.
+   *
+   * Enum options: STANDARD, INTELLIGENT_TIERING
+   *
+   * @default StorageClass.STANDARD
+   */
+  readonly storageClass?: StorageClass;
 
   /**
    * Controls what happens to this table bucket it it stoped being managed by cloudformation.
@@ -598,6 +622,7 @@ export class TableBucket extends TableBucketBase {
         unreferencedDays: props.unreferencedFileRemoval?.unreferencedDays,
       },
       encryptionConfiguration: bucketEncryption,
+      storageClassConfiguration: { storageClass: props.storageClass },
     });
 
     this.tableBucketName = this.getResourceNameAttribute(this._resource.ref);
